@@ -1,0 +1,8 @@
+﻿_lovable-backup
+.output
+.tanstack
+Impossible Foods page.png
+.env
+.env.*
+*-firebase-adminsdk-*.json
+service-account*.json

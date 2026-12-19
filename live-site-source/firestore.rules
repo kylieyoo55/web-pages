@@ -1,0 +1,99 @@
+rules_version = '2';
+
+// Paste this into Firebase console → Firestore Database → Rules → Publish
+// (or deploy it with `firebase deploy --only firestore:rules`).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Keep in sync with ADMIN_EMAILS in src/lib/auth.ts.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['kylieyoo55@gmail.com'];
+    }
+    function signedIn() { return request.auth != null; }
+
+    // Anyone can read the menu; only admins can change it.
+    match /menu_items/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Site settings such as homepage photos: public to read; only admins can change them.
+    match /site/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Table layout: public, so the booking page can show it; admins edit it.
+    match /tables/{tableId} {
+      allow read: if true;
+      allow delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.seats is int
+        && request.resource.data.seats >= 1 && request.resource.data.seats <= 20;
+    }
+
+    // Reservations are created, paid and cancelled only by the server (it bypasses these rules).
+    // Guests may read their own; admins read all.
+    match /reservations/{id} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+
+    // Reviews (dishes, and the restaurant itself as dishId "_restaurant"):
+    // guests submit through the server, which saves them as "pending" and pings Discord.
+    // A review shows publicly once an admin approves it.
+    match /reviews/{id} {
+      allow read: if resource.data.status == 'approved'
+        || (signedIn() && (resource.data.userId == request.auth.uid || isAdmin()));
+      allow create: if false;
+      allow update, delete: if isAdmin();
+    }
+
+    // ---- QR table ordering ----
+    // Secret key per table, printed inside that table's QR code. Only admins can see or change it.
+    match /table_keys/{tableId} {
+      allow read, write: if isAdmin();
+    }
+    // A guest's order or call is accepted only with the key from that table's QR code.
+    function tableKeyOk() {
+      let d = request.resource.data;
+      let k = /databases/$(database)/documents/table_keys/$(d.tableId);
+      return d.tableId is string && d.key is string && exists(k) && get(k).data.key == d.key;
+    }
+    function newGuestDoc() {
+      let d = request.resource.data;
+      return tableKeyOk()
+        && d.tableName is string && d.tableName.size() <= 20
+        && d.day is string && d.day.size() == 10
+        && d.createdAt == request.time;
+    }
+
+    // Orders: guests create them from the table page; staff (admins) see and update them all.
+    // A guest can follow a single order by its (unguessable) ID, but can't list other orders.
+    match /orders/{id} {
+      allow get: if true;
+      allow list, update, delete: if isAdmin();
+      allow create: if newGuestDoc()
+        && request.resource.data.keys().hasOnly(['tableId', 'tableName', 'key', 'items', 'note', 'status', 'day', 'createdAt'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 50
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300;
+    }
+
+    // Service calls (staff, water, cutlery, napkins, bill).
+    match /service_calls/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if newGuestDoc()
+        && request.resource.data.keys().hasOnly(['tableId', 'tableName', 'key', 'type', 'status', 'day', 'createdAt'])
+        && request.resource.data.status == 'open'
+        && request.resource.data.type in ['staff', 'water', 'utensils', 'napkins', 'bill'];
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
