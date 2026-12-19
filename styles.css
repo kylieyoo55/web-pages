@@ -382,3 +382,120 @@ textarea:focus {
     font-size: 0.58rem;
   }
 }
+
+/* ---------------------------------------------------------
+   Mobile & tablet usability
+   --------------------------------------------------------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[onclick] {
+  touch-action: manipulation;
+}
+
+/* Category pills: snap while swiping, keep a visible edge */
+#category-filter-bar {
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+#category-filter-bar > button {
+  scroll-snap-align: start;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+/* Tablet: menu grid uses the width well (3 columns below desktop) */
+@media (min-width: 640px) and (max-width: 1023px) {
+  #categorized-menu-container .grid.sm\:grid-cols-4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Tablet/phone: comfortable tap targets for header and drawer controls */
+@media (max-width: 1023px) {
+  header button[aria-label="Toggle Navigation"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  #mobile-menu a,
+  #mobile-menu button {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  #mobile-menu button {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 767px) {
+  /* iOS Safari zooms into inputs smaller than 16px; keep forms readable */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Hero copy was too small to read on phones */
+  .home-hero-kicker {
+    font-size: 0.72rem;
+  }
+
+  .home-hero-copy > p:not(.home-hero-kicker) {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .home-hero-badge span {
+    font-size: 0.6rem;
+  }
+
+  #home .grid.grid-cols-1.sm\:grid-cols-3 p {
+    font-size: 0.7rem;
+    line-height: 1.35;
+  }
+
+  /* Dish cards: keep dish names and allergen/spice tags legible on 2-column grids */
+  #categorized-menu-container .grid > .group h4 {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  #categorized-menu-container .grid > .group .absolute span {
+    font-size: 0.6rem;
+  }
+
+  /* Section headings in the menu */
+  #categorized-menu-container h3 {
+    font-size: 1.35rem;
+  }
+
+  /* Toasts sit above the home indicator and span the width */
+  #toast-container {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    max-width: none !important;
+    width: auto !important;
+  }
+
+  /* Modals: never taller than the screen; scroll inside the panel instead */
+  .fixed.inset-0 > div {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
