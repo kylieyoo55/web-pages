@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-Table | Home</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F3ECE1',
+            ivory: '#FAF7F2',
+            sand: '#E6D5B8',
+            sandDeep: '#D6C09C',
+            espresso: '#3A2416',
+            espressoHover: '#26160D',
+            warmBrown: '#6E533E',
+            cardBorder: '#E5DAC8',
+            terracotta: '#B54736',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-canvas text-espresso antialiased selection:bg-espresso selection:text-sand">
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md border-b border-cardBorder">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+      <div class="flex items-center justify-between h-18 py-3.5">
+        <!-- Brand Logo: Korean Tiled-Roof Pavilion + "K-Table" -->
+        <a href="#home" aria-current="page" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-10 h-10 rounded-2xl bg-espresso flex items-center justify-center shadow-xs group-hover:bg-terracotta transition-colors">
+            <svg class="w-6 h-6 text-sand" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 14.5C9.5 14.5 14 11.5 18 7.5C22 11.5 26.5 14.5 31 14.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8 14.5H28M11 14.5V27.5M25 14.5V27.5M7 27.5H29M14.5 20.5H21.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="font-display text-2xl font-bold tracking-tight text-espresso">K-Table</span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-8">
+          <a href="#home" class="text-sm font-bold text-espresso hover:text-terracotta transition-colors">Home</a>
+          <a href="#menu" class="text-sm font-bold text-espresso hover:text-terracotta transition-colors">Menu</a>
+          <a href="#booking" class="text-sm font-bold text-espresso hover:text-terracotta transition-colors">Booking</a>
+          <a href="#contact" class="text-sm font-bold text-espresso hover:text-terracotta transition-colors">Contact Us</a>
+        </nav>
+
+        <!-- Right Auth & Admin Actions -->
+        <div class="hidden md:flex items-center gap-3">
+          <div id="auth-header-area">
+            <button onclick="openAuthModal('login')" class="px-4 py-2 text-sm font-bold rounded-full bg-espresso hover:bg-espressoHover text-ivory transition-colors">
+              Login
+            </button>
+          </div>
+          <button onclick="openAdminModal()" class="relative text-[11px] font-medium text-warmBrown/60 hover:text-espresso transition-colors">
+            <span>Admin</span>
+            <span id="header-pending-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta text-white">0</span>
+          </button>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <div class="flex items-center gap-2 md:hidden">
+          <button onclick="toggleMobileMenu()" aria-label="Toggle Navigation" class="p-2.5 rounded-xl text-espresso hover:bg-sand/50 transition-colors">
+            <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-ivory border-b border-cardBorder px-4 pt-2 pb-5 space-y-1.5 shadow-lg">
+      <a href="#home" onclick="closeMobileMenu()" class="block px-4 py-3 rounded-xl text-base font-bold text-espresso hover:bg-sand/40">Home</a>
+      <a href="#menu" onclick="closeMobileMenu()" class="block px-4 py-3 rounded-xl text-base font-bold text-espresso hover:bg-sand/40">Menu</a>
+      <a href="#booking" onclick="closeMobileMenu()" class="block px-4 py-3 rounded-xl text-base font-bold text-espresso hover:bg-sand/40">Booking</a>
+      <a href="#contact" onclick="closeMobileMenu()" class="block px-4 py-3 rounded-xl text-base font-bold text-espresso hover:bg-sand/40">Contact Us</a>
+      <div class="pt-3 border-t border-cardBorder" id="mobile-auth-area">
+        <button onclick="closeMobileMenu(); openAuthModal('login')" class="w-full py-3 rounded-full bg-espresso text-ivory font-bold text-sm">
+          Customer Login (Google / Email)
+        </button>
+      </div>
+      <div class="pt-1 text-right">
+        <button onclick="closeMobileMenu(); openAdminModal()" class="relative text-[11px] font-medium text-warmBrown/60 hover:text-espresso transition-colors">
+          Admin
+          <span id="mobile-pending-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta text-white">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10 sm:space-y-14">
+<section id="home" class="scroll-mt-24 editorial-card overflow-hidden">
+      <!-- Hero section -->
+      <div class="home-hero-section relative overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center home-hero-grid">
+          <div class="md:col-span-7 space-y-4 z-10 home-hero-copy">
+            <p class="home-hero-kicker">Good food | Good mood</p>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-espresso leading-[1.06] tracking-tight">
+              Korean Food<br/>for <em>Every Mood</em>
+            </h1>
+
+            <p class="text-sm sm:text-base text-warmBrown leading-relaxed max-w-xl">
+              Authentic Korean dining in Highland Park, Auckland. Crispy double-fried chicken, sizzling bulgogi, and bubbling earthenware stews crafted fresh every day.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="#booking" class="px-5 py-3 rounded-full bg-espresso hover:bg-espressoHover text-ivory font-bold text-xs shadow-xs transition-all">
+                Book a Table
+              </a>
+              <a href="#menu" class="px-4 py-3 rounded-full border border-espresso/30 bg-ivory/60 hover:bg-ivory text-xs font-bold text-espresso transition-colors">
+                Explore Menu
+              </a>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 home-hero-visual">
+            <img
+              src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=900&q=85"
+              onerror="this.src='https://placehold.co/700x700/FFF7F0/29231F?text=Korean+Fried+Chicken'"
+              alt="Golden Korean fried chicken served fresh"
+              class="home-hero-image"
+            />
+            <div class="home-hero-badge">
+              <strong>30+</strong>
+              <span>Signature<br/>dishes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Ivory Section: "Taste of Korea, Daily" (3-Column Showcase) -->
+      <div class="p-6 sm:p-10 lg:p-12 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-espresso">
+            Taste of Korea, Daily
+          </h2>
+          <p class="text-xs sm:text-sm text-warmBrown">Authentic recipes prepared fresh for every table</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div class="space-y-3">
+            <div class="aspect-[4/3] rounded-2xl overflow-hidden bg-white border border-cardBorder">
+              <img
+                src="https://images.unsplash.com/photo-1588252303782-cb80119abd6d?auto=format&fit=crop&w=600&q=80"
+                onerror="this.src='https://placehold.co/500x375/FAF7F2/3A2416?text=Chiles+%26+Garlic'"
+                alt="Fresh red and green Korean chili peppers and garlic"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="pt-1.5 border-t border-cardBorder">
+              <span class="text-xs font-extrabold text-warmBrown block">01</span>
+              <h3 class="font-display font-bold text-lg text-espresso">Ingredients</h3>
+              <p class="text-xs text-warmBrown">(fresh chiles, garlic, scallions)</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="aspect-[4/3] rounded-2xl overflow-hidden bg-white border border-cardBorder">
+              <img
+                src="https://images.unsplash.com/photo-1498654896293-37aacf113fd9?auto=format&fit=crop&w=600&q=80"
+                onerror="this.src='https://placehold.co/500x375/FAF7F2/3A2416?text=Korean+Stew+%26+Banchan'"
+                alt="Authentic Korean bubbling Kimchi Jjigae with banchan"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="pt-1.5 border-t border-cardBorder">
+              <span class="text-xs font-extrabold text-warmBrown block">02</span>
+              <h3 class="font-display font-bold text-lg text-espresso">Sharing Culture</h3>
+              <p class="text-xs text-warmBrown">(banchan, steaming stew)</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="aspect-[4/3] rounded-2xl overflow-hidden bg-white border border-cardBorder">
+              <img
+                src="https://images.unsplash.com/photo-1583224964978-2257b960c3d3?auto=format&fit=crop&w=600&q=80"
+                onerror="this.src='https://placehold.co/500x375/FAF7F2/3A2416?text=Aged+Kimchi'"
+                alt="Vibrant aged napa cabbage Korean kimchi"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="pt-1.5 border-t border-cardBorder">
+              <span class="text-xs font-extrabold text-warmBrown block">03</span>
+              <h3 class="font-display font-bold text-lg text-espresso">Natural Fermentation</h3>
+              <p class="text-xs text-warmBrown">(aged kimchi)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  
+  <section id="menu" class="scroll-mt-24 editorial-card p-6 sm:p-10 lg:p-12 space-y-7">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold text-warmBrown block">01</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-espresso leading-tight">The Menu</h2>
+          <p class="text-xs sm:text-sm text-warmBrown mt-1">A taste of home, shared. Click any dish to read or post customer reviews.</p>
+        </div>
+        <!-- Dietary & Spice Legend -->
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Mild</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Medium</span>
+          <span class="px-2.5 py-1 rounded-full bg-red-50 text-red-800 border border-red-200">Spicy</span>
+          <span class="px-2.5 py-1 rounded-full bg-sand/70 text-espresso">GF = Gluten-Free</span>
+          <span class="px-2.5 py-1 rounded-full bg-sand/70 text-espresso">V = Vegetarian Option</span>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="category-filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Numbered Menu Categories Flowing Continuously -->
+      <div id="categorized-menu-container" class="space-y-9">
+        <!-- Populated dynamically -->
+      </div>
+      <p class="pt-2 text-center text-xs text-warmBrown"><a href="photo-credits.html" class="underline hover:text-terracotta">Photo sources and credits</a></p>
+    </section>
+
+  <section id="booking" class="scroll-mt-24 editorial-card overflow-hidden">
+      <!-- Top Sand Section: "Reservation Reminders" -->
+      <div class="bg-sand p-6 sm:p-10 lg:p-12 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-espresso">
+            Reservation Reminders
+          </h2>
+          <p class="text-xs sm:text-sm text-warmBrown">15 tables • 4 guests max per table • 90-minute dining sessions</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          <!-- Tile 1: Booking Deposit ($10 NZD / Reservation Hold) -->
+          <div class="bg-ivory rounded-2xl p-5 sm:p-6 border border-cardBorder flex items-center justify-between gap-4 min-h-[136px]">
+            <div class="space-y-1">
+              <span class="text-xs font-bold text-warmBrown block">Booking Deposit</span>
+              <div class="font-display text-3xl sm:text-4xl font-extrabold text-espresso leading-none">$10 NZD</div>
+              <span class="text-xs font-semibold text-warmBrown block pt-0.5">Reservation Hold</span>
+            </div>
+            <div class="w-16 h-16 rounded-2xl bg-sand/70 border border-cardBorder flex items-center justify-center shrink-0">
+              <svg class="w-9 h-9 text-espresso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+                <line x1="2" y1="10" x2="22" y2="10"/>
+                <path d="M15.5 15l1.5 1.5 3-3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Tile 2: Operating Hours -->
+          <div class="relative rounded-2xl overflow-hidden min-h-[136px] border border-espresso/15 group">
+            <img
+              src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=700&q=80"
+              onerror="this.src='https://placehold.co/500x300/3A2416/FAF7F2?text=11%3A00+AM+-+9%3A00+PM'"
+              alt="Warm evening Korean restaurant storefront"
+              class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/45 to-black/70"></div>
+            <div class="relative z-10 p-5 flex flex-col justify-between h-full text-white">
+              <div>
+                <h3 class="font-display text-xl font-bold leading-tight">Operating Hours</h3>
+                <p class="text-sm font-bold text-sand mt-0.5">11:00 AM - 9:00 PM</p>
+              </div>
+              <p class="text-xs text-white/90">Open 7 days a week</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Ivory Section: "Ready to reserve?" + "Reserve Table" Form -->
+      <div class="p-6 sm:p-10 lg:p-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left Editorial Intro & Live Table Availability -->
+          <div class="lg:col-span-5 space-y-5">
+            <h3 class="font-display text-3xl sm:text-4xl font-bold text-espresso leading-tight">
+              Ready to<br/>reserve?
+            </h3>
+            <p class="text-xs sm:text-sm text-warmBrown leading-relaxed">
+              Gather with family and friends over an authentic Korean feast. Each table seats up to 4 guests for a 90-minute dining session.
+            </p>
+
+            <!-- Live Availability Card -->
+            <div class="p-5 rounded-2xl bg-white border border-cardBorder space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-warmBrown">Live Table Status</span>
+                <span id="live-tables-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold">15 of 15 tables left</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-warmBrown">Date</span>
+                <span id="summary-date" class="font-bold text-espresso">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-warmBrown">90-Min Window</span>
+                <span id="summary-time" class="font-bold text-terracotta">Select arrival time</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-warmBrown">Allocation</span>
+                <span id="summary-guests" class="font-bold text-espresso">2 Guests (1 full table of 4)</span>
+              </div>
+              <div class="flex justify-between pt-2.5 border-t border-cardBorder">
+                <span class="font-bold text-espresso">Deposit due at checkout</span>
+                <span class="font-extrabold text-espresso">NZ$10.00</span>
+              </div>
+            </div>
+
+            <!-- Confirmation Receipt Box -->
+            <div id="booking-receipt" class="hidden rounded-2xl bg-emerald-50 border border-emerald-300 p-4 space-y-1 animate-fadeUp">
+              <p class="font-bold text-xs text-emerald-900">Reservation Confirmed</p>
+              <p id="receipt-details" class="text-[11px] text-emerald-800 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Right Sand "Reserve Table" Form Card -->
+          <div class="lg:col-span-7 bg-sand/75 rounded-3xl p-6 sm:p-7 border border-cardBorder space-y-4">
+            <h4 class="font-display text-2xl font-bold text-espresso">Reserve Table</h4>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="booking-guests" class="block text-xs font-bold text-espresso mb-1">Guest Count (Max 4 per table)</label>
+                <select id="booking-guests" onchange="updateBookingSummary()" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-cardBorder text-xs font-semibold text-espresso focus:outline-none focus:ring-2 focus:ring-espresso">
+                  <option value="1">1 Guest (1 full 4-seater table)</option>
+                  <option value="2" selected>2 Guests (1 full 4-seater table)</option>
+                  <option value="3">3 Guests (1 full 4-seater table)</option>
+                  <option value="4">4 Guests (1 full 4-seater table)</option>
+                </select>
+              </div>
+              <div>
+                <label for="booking-date" class="block text-xs font-bold text-espresso mb-1">Date</label>
+                <input type="date" id="booking-date" onchange="renderTimeSlots()" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-cardBorder text-xs font-semibold text-espresso focus:outline-none focus:ring-2 focus:ring-espresso" />
+              </div>
+            </div>
+
+            <!-- 30-Min Interval Start Times (11:00 AM – 7:30 PM) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-bold text-espresso">Time Slot (11:00 AM – 7:30 PM)</label>
+                <span class="text-[11px] font-semibold text-warmBrown">90-min session</span>
+              </div>
+              <div id="time-slots-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="guest-name" class="block text-xs font-bold text-espresso mb-1">Full Name *</label>
+                <input type="text" id="guest-name" placeholder="e.g. Jordan Lee" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-cardBorder text-xs text-espresso focus:outline-none focus:ring-2 focus:ring-espresso" />
+              </div>
+              <div>
+                <label for="guest-email" class="block text-xs font-bold text-espresso mb-1">Email Address *</label>
+                <input type="email" id="guest-email" placeholder="you@example.co.nz" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-cardBorder text-xs text-espresso focus:outline-none focus:ring-2 focus:ring-espresso" />
+              </div>
+            </div>
+
+            <button type="button" onclick="openStripeCheckoutModal()" class="w-full py-3.5 px-5 rounded-full bg-espresso hover:bg-espressoHover text-ivory font-bold text-sm shadow-xs transition-all">
+              Pay $10.00 NZD Deposit via Stripe
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  <section id="contact" class="scroll-mt-24 editorial-card overflow-hidden">
+      <!-- Top Sand Feedback & Contact Section -->
+      <div class="bg-sand p-6 sm:p-10 lg:p-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left Column: Heading, Contact Us Details & Latest Approved Guest Reviews -->
+          <div class="lg:col-span-5 space-y-5">
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-espresso leading-tight">
+              We love hearing<br/>from you.
+            </h2>
+            <p class="text-xs sm:text-sm text-warmBrown leading-relaxed">
+              Tell us about your dining experience at K-Table. Log in with Google or Email to leave a review for our team.
+            </p>
+
+            <!-- Contact Details Card -->
+            <div class="p-4 rounded-2xl bg-ivory/90 border border-cardBorder text-xs space-y-1.5">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta block">Visit & Contact K-Table</span>
+              <p class="text-espresso"><strong>Location:</strong> Auckland, New Zealand</p>
+              <p class="text-espresso"><strong>Hours:</strong> Daily 11:00 AM – 9:00 PM</p>
+              <p class="text-espresso"><strong>Email:</strong> kylieyoo55@gmail.com</p>
+            </div>
+
+            <!-- Preview of Latest Approved Guest Reviews -->
+            <div class="space-y-2.5 pt-1">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-warmBrown block">Recent Approved Guest Reviews</span>
+              <div id="approved-reviews-preview" class="space-y-2.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Guest Feedback & Review Form Card -->
+          <div class="lg:col-span-7 bg-ivory rounded-3xl p-6 sm:p-7 border border-cardBorder space-y-4 shadow-2xs">
+            <h3 class="font-display text-2xl font-bold text-espresso">Guest Feedback & Review Form</h3>
+
+            <!-- Auth Status / Login Prompt Box -->
+            <div id="feedback-auth-box" class="p-3.5 rounded-2xl bg-sand/55 border border-cardBorder text-center space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+
+            <form onsubmit="handleInlineReviewSubmit(event)" class="space-y-4">
+              <div>
+                <label for="inline-review-dish" class="block text-xs font-bold text-espresso mb-1">Dining Experience or Dish</label>
+                <select id="inline-review-dish" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cardBorder text-xs font-semibold text-espresso focus:outline-none focus:ring-2 focus:ring-espresso">
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-espresso mb-1.5">Star Rating</label>
+                <div class="flex items-center gap-2" id="inline-star-tiles">
+                  <button type="button" onclick="setInlineRating(1)" data-val="1" class="inline-tile w-10 h-10 rounded-xl border border-espresso bg-espresso text-sand font-bold text-sm flex items-center justify-center transition-all">★</button>
+                  <button type="button" onclick="setInlineRating(2)" data-val="2" class="inline-tile w-10 h-10 rounded-xl border border-espresso bg-espresso text-sand font-bold text-sm flex items-center justify-center transition-all">★</button>
+                  <button type="button" onclick="setInlineRating(3)" data-val="3" class="inline-tile w-10 h-10 rounded-xl border border-espresso bg-espresso text-sand font-bold text-sm flex items-center justify-center transition-all">★</button>
+                  <button type="button" onclick="setInlineRating(4)" data-val="4" class="inline-tile w-10 h-10 rounded-xl border border-espresso bg-espresso text-sand font-bold text-sm flex items-center justify-center transition-all">★</button>
+                  <button type="button" onclick="setInlineRating(5)" data-val="5" class="inline-tile w-10 h-10 rounded-xl border border-espresso bg-espresso text-sand font-bold text-sm flex items-center justify-center transition-all">★</button>
+                  <span id="inline-rating-label" class="text-xs font-bold text-warmBrown ml-1">5 / 5 Stars</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="inline-review-comment" class="block text-xs font-bold text-espresso mb-1">Your Review *</label>
+                <textarea id="inline-review-comment" rows="3" required placeholder="Share your thoughts on our dishes, hospitality, or atmosphere..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cardBorder text-xs text-espresso focus:outline-none focus:ring-2 focus:ring-espresso"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-full bg-espresso hover:bg-espressoHover text-ivory font-bold text-sm transition-colors">
+                Submit Review (Kylie's Review Queue)
+              </button>
+
+              <!-- Email Notification & Pending Confirmation -->
+              <div id="inline-email-alert" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-xs space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-emerald-900">✓ Review saved for approval</span>
+                </div>
+                <p class="text-[11px] text-emerald-800">Saved as Pending Approval. A Discord alert is sent when the webhook is configured.</p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Footer Banner -->
+      <footer class="bg-ivory">
+        <!-- Full-Width Overhead Joyful Korean Tabletop Feast Photo -->
+        <div class="h-56 sm:h-72 overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=1400&q=80"
+            onerror="this.src='https://placehold.co/1200x450/E6D5B8/3A2416?text=K-Table+Authentic+Korean+Feast'"
+            alt="Overhead joyful Korean tabletop feast with BBQ, banchan, rice bowls, and stews"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <!-- Footer Bar Underneath -->
+        <div class="px-6 sm:px-10 py-6 border-t border-cardBorder flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <!-- Left: K-Table Tiled-Roof Logo + "K-Table" right next to it -->
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-espresso flex items-center justify-center">
+              <svg class="w-5 h-5 text-sand" viewBox="0 0 36 36" fill="none">
+                <path d="M5 14.5C9.5 14.5 14 11.5 18 7.5C22 11.5 26.5 14.5 31 14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 14.5H28M11 14.5V27.5M25 14.5V27.5M7 27.5H29" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="font-display text-2xl font-bold text-espresso">K-Table</span>
+          </div>
+
+          <!-- Middle: Address & Contact Us -->
+          <div class="text-xs text-warmBrown leading-relaxed">
+            <p><strong class="text-espresso">Address:</strong> Auckland, New Zealand</p>
+            <p><strong class="text-espresso">Contact Us:</strong> kylieyoo55@gmail.com</p>
+          </div>
+
+          <!-- Right: Social Media Icons & Copyright -->
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-1.5">
+              <a href="#home" aria-label="Instagram" class="w-9 h-9 rounded-full bg-white hover:bg-sand border border-cardBorder flex items-center justify-center text-espresso transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="2" y="2" width="20" height="20" rx="5"/>
+                  <circle cx="12" cy="12" r="4"/>
+                  <circle cx="17.5" cy="6.5" r="1"/>
+                </svg>
+              </a>
+              <a href="#home" aria-label="Facebook" class="w-9 h-9 rounded-full bg-white hover:bg-sand border border-cardBorder flex items-center justify-center text-espresso transition-colors">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
+                </svg>
+              </a>
+            </div>
+            <span class="text-xs text-warmBrown">© 2026 K-Table NZ</span>
+          </div>
+        </div>
+      </footer>
+    </section>
+</main>
+  <p class="text-center text-xs text-warmBrown pb-6"><a href="photo-credits.html" class="underline hover:text-terracotta">Photo sources and credits</a></p>
+<!-- =========================================================
+       MODAL 1: PER-MENU ITEM DETAIL & REVIEWS MODAL
+       ========================================================= -->
+  <div id="review-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="bg-ivory rounded-[28px] max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-cardBorder animate-fadeUp">
+      <div class="p-6 bg-white border-b border-cardBorder flex items-start gap-4">
+        <img id="review-modal-img" src="" alt="" class="w-20 h-20 rounded-2xl object-cover border border-cardBorder shrink-0 bg-canvas" />
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span id="review-modal-category" class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta">Category</span>
+            <button onclick="closeReviewModal()" class="p-1.5 rounded-xl text-warmBrown hover:bg-sand/40 hover:text-espresso">✕</button>
+          </div>
+          <h3 id="review-modal-title" class="font-display text-2xl font-bold text-espresso leading-tight mt-0.5">Dish Name</h3>
+          <div class="flex flex-wrap items-center gap-2 mt-1.5">
+            <span id="review-modal-price" class="text-xs font-extrabold text-espresso">$24 NZD</span>
+            <span id="review-modal-tags" class="flex items-center gap-1"></span>
+            <span id="review-modal-rating" class="text-xs font-bold text-amber-600">★ 5.0</span>
+          </div>
+          <p id="review-modal-desc" class="text-xs text-warmBrown mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- Submit Dish Review Form (Login Required) -->
+        <div class="bg-sand/75 rounded-2xl p-4 sm:p-5 border border-cardBorder">
+          <div id="review-login-prompt" class="text-center space-y-2.5 py-1">
+            <p class="text-sm font-bold text-espresso">Log in with Google or Email to review this dish</p>
+            <p class="text-xs text-warmBrown">Reviews are emailed to kylieyoo55@gmail.com and published after moderation.</p>
+            <button onclick="openAuthModal('login')" class="px-5 py-2.5 rounded-full bg-espresso hover:bg-espressoHover text-ivory text-xs font-bold">
+              Login with Google or Email
+            </button>
+          </div>
+
+          <form id="review-submit-form" onsubmit="submitDishReview(event)" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-espresso">Reviewing as <span id="reviewer-display-name" class="underline">Guest</span></span>
+              <div class="flex items-center gap-1" id="star-selector">
+                <button type="button" onclick="setReviewStars(1)" data-star="1" class="star-btn text-2xl text-amber-500">★</button>
+                <button type="button" onclick="setReviewStars(2)" data-star="2" class="star-btn text-2xl text-amber-500">★</button>
+                <button type="button" onclick="setReviewStars(3)" data-star="3" class="star-btn text-2xl text-amber-500">★</button>
+                <button type="button" onclick="setReviewStars(4)" data-star="4" class="star-btn text-2xl text-amber-500">★</button>
+                <button type="button" onclick="setReviewStars(5)" data-star="5" class="star-btn text-2xl text-amber-500">★</button>
+              </div>
+            </div>
+            <textarea id="review-comment-input" rows="3" required placeholder="Share your experience with this dish..." class="w-full px-3.5 py-2.5 rounded-xl border border-cardBorder bg-white text-xs sm:text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-espresso"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-full bg-espresso hover:bg-espressoHover text-ivory text-xs sm:text-sm font-bold transition-colors">
+              Submit Review (Kylie's Review Queue)
+            </button>
+          </form>
+        </div>
+
+        <!-- Email Notification Banner -->
+        <div id="email-dispatch-banner" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-900">✓ Review saved for approval</span>
+          </div>
+          <p class="text-[11px] text-emerald-800">Held in Pending Moderation. A Discord alert is sent when the webhook is configured.</p>
+        </div>
+
+        <!-- Approved Reviews List -->
+        <div class="space-y-2.5">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-warmBrown">Approved Customer Reviews</h4>
+          <div id="review-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: STRIPE $10.00 NZD DEPOSIT CHECKOUT MODAL
+       ========================================================= -->
+  <div id="stripe-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="bg-ivory rounded-[28px] max-w-md w-full p-6 sm:p-8 shadow-2xl border border-cardBorder space-y-5 animate-fadeUp">
+      <div class="flex items-start justify-between border-b border-cardBorder pb-4">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-terracotta">Secure Stripe Checkout</span>
+          <h3 class="font-display text-2xl font-bold text-espresso mt-0.5">Pay your reservation deposit</h3>
+        </div>
+        <button onclick="closeStripeCheckoutModal()" class="p-1.5 rounded-xl text-warmBrown hover:bg-sand/40 hover:text-espresso">✕</button>
+      </div>
+
+      <div id="stripe-modal-summary" class="p-4 rounded-2xl bg-white border border-cardBorder text-xs space-y-1.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <p class="p-4 rounded-2xl bg-sand/60 text-xs text-warmBrown">
+        Continue to Stripe's secure checkout to pay the NZ$10.00 deposit. Your reservation will be confirmed after successful payment.
+      </p>
+
+      <button id="stripe-submit-btn" onclick="startStripeCheckout()" class="w-full py-3.5 rounded-full bg-espresso hover:bg-espressoHover text-ivory font-bold text-sm transition-colors">
+        Continue to Stripe Checkout
+      </button>
+      <p class="text-[11px] text-warmBrown text-center">
+        One table for up to 4 guests, for 90 minutes. Payment is processed by Stripe.
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: CUSTOMER LOGIN / SIGN UP (GOOGLE & EMAIL)
+       ========================================================= -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="bg-ivory rounded-[28px] max-w-md w-full p-6 sm:p-8 shadow-2xl border border-cardBorder animate-fadeUp space-y-5">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-terracotta">K-Table Diner</span>
+          <h3 id="auth-modal-title" class="font-display text-3xl font-bold text-espresso mt-0.5">Welcome Back</h3>
+          <p class="text-xs text-warmBrown mt-1">Sign in with Google or Email to submit reviews.</p>
+        </div>
+        <button onclick="closeAuthModal()" class="p-2 rounded-xl text-warmBrown hover:text-espresso hover:bg-sand/40">✕</button>
+      </div>
+
+      <button type="button" onclick="handleGoogleSignIn()" class="w-full py-3 px-4 rounded-full border border-cardBorder bg-white hover:bg-sand/40 font-bold text-sm text-espresso flex items-center justify-center gap-3 transition-colors">
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <div class="relative flex py-1 items-center">
+        <div class="flex-grow border-t border-cardBorder"></div>
+        <span class="shrink mx-3 text-[11px] uppercase text-warmBrown font-bold">or with email</span>
+        <div class="flex-grow border-t border-cardBorder"></div>
+      </div>
+
+      <form onsubmit="handleEmailAuthSubmit(event)" class="space-y-3.5">
+        <div id="auth-name-field" class="hidden">
+          <label class="block text-xs font-bold text-espresso mb-1">Display Name</label>
+          <input type="text" id="auth-name-input" placeholder="e.g. Jordan Lee" class="w-full px-4 py-2.5 rounded-xl border border-cardBorder bg-white text-sm focus:outline-none focus:ring-2 focus:ring-espresso" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-espresso mb-1">Email Address</label>
+          <input type="email" id="auth-email-input" required placeholder="you@example.co.nz" class="w-full px-4 py-2.5 rounded-xl border border-cardBorder bg-white text-sm focus:outline-none focus:ring-2 focus:ring-espresso" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-espresso mb-1">Password</label>
+          <input type="password" id="auth-password-input" required minlength="6" placeholder="Min. 6 characters" class="w-full px-4 py-2.5 rounded-xl border border-cardBorder bg-white text-sm focus:outline-none focus:ring-2 focus:ring-espresso" />
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-full bg-espresso hover:bg-espressoHover text-ivory font-bold text-sm transition-colors">
+          Log In with Email
+        </button>
+      </form>
+
+      <p class="text-center text-xs text-warmBrown">
+        <span id="auth-switch-text">Don't have an account?</span>
+        <button type="button" onclick="toggleAuthMode()" id="auth-switch-btn" class="font-bold text-terracotta hover:underline ml-1">Create Account</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: ADMIN PORTAL (kylieyoo55@gmail.com / Yooy2242)
+       ========================================================= -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-ivory rounded-[28px] max-w-6xl w-full max-h-[94vh] flex flex-col overflow-hidden shadow-2xl border border-cardBorder animate-fadeUp">
+      <!-- Top Bar -->
+      <div class="px-6 py-4 bg-espresso text-ivory flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-full bg-sand text-espresso text-xs font-extrabold uppercase tracking-wider">Admin</span>
+          <h3 class="font-display text-xl sm:text-2xl font-bold">K-Table Management Portal</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="admin-logout-btn" onclick="handleAdminLogout()" class="hidden px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold text-ivory">
+            Log Out
+          </button>
+          <button onclick="closeAdminModal()" class="p-1.5 rounded-lg text-sand/80 hover:text-white">✕</button>
+        </div>
+      </div>
+
+      <!-- Admin Login View -->
+      <div id="admin-login-view" class="p-8 sm:p-12 max-w-md mx-auto w-full my-auto space-y-6">
+        <div class="text-center">
+          <h4 class="font-display text-3xl font-bold text-espresso">Owner & Staff Login</h4>
+          <p class="text-xs text-warmBrown mt-1">Sign in to moderate reviews, edit menu photos/details, and view table reservations.</p>
+        </div>
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-espresso mb-1">Admin Email</label>
+            <input type="email" id="admin-email-input" required placeholder="Admin email" class="w-full px-4 py-3 rounded-xl border border-cardBorder bg-white text-sm focus:outline-none focus:ring-2 focus:ring-espresso" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-espresso mb-1">Password</label>
+            <input type="password" id="admin-password-input" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-cardBorder bg-white text-sm focus:outline-none focus:ring-2 focus:ring-espresso" />
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-full bg-espresso hover:bg-espressoHover text-ivory font-bold text-sm transition-colors">
+            Sign In to Admin Portal
+          </button>
+        </form>
+      </div>
+
+      <!-- Admin Dashboard View -->
+      <div id="admin-dashboard-view" class="hidden flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div class="bg-white p-4 rounded-2xl border border-cardBorder">
+            <p class="text-[11px] text-warmBrown font-bold uppercase">Pending Reviews</p>
+            <p id="stat-pending-reviews" class="font-display text-3xl font-bold text-terracotta mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-cardBorder">
+            <p class="text-[11px] text-warmBrown font-bold uppercase">Published Reviews</p>
+            <p id="stat-approved-reviews" class="font-display text-3xl font-bold text-emerald-700 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-cardBorder">
+            <p class="text-[11px] text-warmBrown font-bold uppercase">Active Bookings</p>
+            <p id="stat-total-bookings" class="font-display text-3xl font-bold text-espresso mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-cardBorder">
+            <p class="text-[11px] text-warmBrown font-bold uppercase">Deposits Captured</p>
+            <p id="stat-total-deposits" class="font-display text-3xl font-bold text-espresso mt-1">$0 NZD</p>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-cardBorder pb-3">
+          <button onclick="switchAdminTab('reviews')" id="admin-tab-reviews" class="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-espresso text-ivory flex items-center gap-2">
+            <span>Review Moderation Queue</span>
+            <span id="tab-pending-pill" class="px-2 py-0.5 rounded-full bg-terracotta text-white text-[10px]">0</span>
+          </button>
+          <button onclick="switchAdminTab('menu')" id="admin-tab-menu" class="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-white text-espresso border border-cardBorder">
+            Menu Editor (Photos & Details)
+          </button>
+          <button onclick="switchAdminTab('reservations')" id="admin-tab-reservations" class="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-white text-espresso border border-cardBorder">
+            Table Reservations (15 Tables)
+          </button>
+        </div>
+
+        <!-- TAB 1: REVIEW MODERATION QUEUE -->
+        <div id="admin-panel-reviews" class="space-y-4">
+          <div class="bg-sand/75 rounded-2xl p-4 sm:p-5 border border-cardBorder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-sm text-espresso">Review Moderation Queue (Alert Recipient: kylieyoo55@gmail.com)</h4>
+              <p class="text-xs text-warmBrown">New reviews stay hidden from guests until you click <strong>Approve & Publish</strong>.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white text-emerald-800 border border-emerald-200 text-xs font-bold shrink-0">Email Alert Active</span>
+          </div>
+          <div id="admin-reviews-list" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 2: MENU EDITOR -->
+        <div id="admin-panel-menu" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-cardBorder">
+            <div>
+              <h4 class="font-bold text-sm text-espresso">Menu Editor (Photos & Details)</h4>
+              <p class="text-xs text-warmBrown">Upload local food photos or paste URLs, edit prices/descriptions/tags, or add new items.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="resetMenuToDefault()" class="px-3.5 py-2 rounded-full border border-cardBorder hover:bg-canvas text-xs font-bold text-warmBrown">
+                Reset Defaults
+              </button>
+              <button onclick="openDishEditorModal()" class="px-4 py-2 rounded-full bg-espresso hover:bg-espressoHover text-ivory text-xs font-bold">
+                + Add New Menu Item
+              </button>
+            </div>
+          </div>
+          <div id="admin-menu-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- TAB 3: TABLE RESERVATIONS (15 TABLES) -->
+        <div id="admin-panel-reservations" class="hidden bg-white rounded-2xl border border-cardBorder overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-cardBorder bg-canvas text-xs uppercase text-warmBrown">
+                <th class="py-3 px-4">Ref</th>
+                <th class="py-3 px-4">Date & 90-Min Slot</th>
+                <th class="py-3 px-4">Guest</th>
+                <th class="py-3 px-4">Table</th>
+                <th class="py-3 px-4">Deposit</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-reservations-tbody" class="divide-y divide-cardBorder"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: DISH EDITOR MODAL
+       ========================================================= -->
+  <div id="dish-editor-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-ivory rounded-[28px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-cardBorder space-y-4 animate-fadeUp">
+      <div class="flex items-center justify-between border-b border-cardBorder pb-3">
+        <h3 id="dish-editor-heading" class="font-display text-2xl font-bold text-espresso">Edit Menu Item</h3>
+        <button onclick="closeDishEditorModal()" class="p-1.5 rounded-lg text-warmBrown hover:text-espresso">✕</button>
+      </div>
+
+      <form onsubmit="saveDishEditorForm(event)" class="space-y-3.5">
+        <input type="hidden" id="edit-dish-id" />
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-espresso">Food Photo (Upload File or Paste URL)</label>
+          <div class="flex items-center gap-4">
+            <img id="edit-dish-preview" src="" alt="Preview" class="w-20 h-20 rounded-2xl object-cover border border-cardBorder bg-white shrink-0" />
+            <div class="flex-1 space-y-2">
+              <input type="file" id="edit-dish-file" accept="image/*" onchange="handleDishPhotoUpload(event)" class="block w-full text-xs text-warmBrown file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-sand file:text-espresso hover:file:bg-sandDeep" />
+              <input type="text" id="edit-dish-image" oninput="document.getElementById('edit-dish-preview').src=this.value" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-cardBorder bg-white text-xs text-espresso" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-espresso mb-1">Dish Name *</label>
+            <input type="text" id="edit-dish-name" required class="w-full px-3.5 py-2 rounded-xl border border-cardBorder bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-espresso mb-1">Category *</label>
+            <select id="edit-dish-category" class="w-full px-3.5 py-2 rounded-xl border border-cardBorder bg-white text-sm">
+              <option value="Starters & Sides">Starters & Sides</option>
+              <option value="Korean Fried Chicken">Korean Fried Chicken</option>
+              <option value="Mains & Rice Bowls">Mains & Rice Bowls</option>
+              <option value="Soups & Stews">Soups & Stews</option>
+              <option value="Lunch Combo">Lunch Combo</option>
+              <option value="Drinks">Drinks</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-espresso mb-1">Price (NZD) *</label>
+            <input type="text" id="edit-dish-price" required placeholder="$24 NZD" class="w-full px-3.5 py-2 rounded-xl border border-cardBorder bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-espresso mb-1">Spice Level *</label>
+            <input type="text" id="edit-dish-spice" required placeholder="Mild / Medium / Spicy" class="w-full px-3.5 py-2 rounded-xl border border-cardBorder bg-white text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-espresso mb-1">Dietary Tags (comma-separated, e.g. GF, V)</label>
+          <input type="text" id="edit-dish-dietary" placeholder="GF, V" class="w-full px-3.5 py-2 rounded-xl border border-cardBorder bg-white text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-espresso mb-1">English Description *</label>
+          <textarea id="edit-dish-description" rows="3" required class="w-full px-3.5 py-2 rounded-xl border border-cardBorder bg-white text-sm"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeDishEditorModal()" class="px-4 py-2.5 rounded-full border border-cardBorder text-xs font-bold text-warmBrown">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-espresso hover:bg-espressoHover text-ivory text-xs font-bold">Save Menu Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
